@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>역사의 조각 | 사라진 시간의 기록</title>
+<meta name="claude:search" content="초등 한국사를 주제로 한 방탈출 퀴즈 게임입니다. 40분 안에 선사시대부터 병자호란까지 일곱 시대의 단서를 눌러 퀴즈를 풀고 기록의 조각을 모읍니다. 어두운 박물관 분위기의 어드벤처 게임이며 역사 학습 게임, 에듀테인먼트 방탈출이라고도 부를 수 있습니다.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e18;color:#fff;font-family:"Malgun Gothic",sans-serif;overflow:hidden}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit;border:1px solid #d9bd7955;background:#101e2cea;border-radius:9px;padding:12px 18px;transition:.2s}
+button:hover{background:#6e5231;transform:translateY(-2px);border-color:#f3d390}
+button:focus-visible{outline:3px solid #ffdd83}
+#game{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#101c2c}
+#art,#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:2}
+#shade{position:absolute;inset:0;background:linear-gradient(#04101bc9,transparent 25%,transparent 66%,#030b15e8);pointer-events:none;z-index:3}
+#hud{position:absolute;inset:0;z-index:5;pointer-events:none}
+#hud button{pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 3%;gap:12px}
+.location{font-family:serif;font-size:clamp(17px,2.1vw,31px);letter-spacing:3px;text-shadow:0 2px 8px #000}
+small,.gold{color:#e7c581}
+small{display:block;font-size:12px;letter-spacing:3px;margin-bottom:6px}
+#mission{font-size:15px;background:#091421c9;padding:11px 20px;border:1px solid #d3ad6545;border-radius:30px;text-align:center}
+.clock{font-variant-numeric:tabular-nums;font-size:25px;font-weight:bold;letter-spacing:2px;color:#f8da9a}
+.actions,.bottom,.right,.pieces{display:flex;align-items:center;gap:10px}
+.bottom{position:absolute;bottom:0;left:0;right:0;padding:22px 3%;justify-content:space-between}
+.piece{width:32px;height:32px;display:grid;place-items:center;transform:rotate(45deg);border:1px solid #a18c6855;background:#182432;margin:4px}
+.piece span{transform:rotate(-45deg);font-size:12px;color:#a3a7ac}
+.piece.on{background:#b59048;border:1px solid #ffdf98;box-shadow:0 0 18px #ecc56588}
+.piece.on span{color:#1e1c19;font-weight:bold}
+#spots{position:absolute;inset:0;z-index:4}
+.spot{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;min-width:76px;padding:0;display:grid;justify-items:center;gap:6px}
+.spot:hover{transform:translate(-50%,-50%) scale(1.1);background:transparent}
+.spot i{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;border:1px solid #fce4a0;background:#352b1ac9;box-shadow:0 0 18px #ffd77988;font-style:normal;color:#ffde87;font-size:22px;animation:pulse 2.5s infinite}
+.spot span{background:#06121ddd;padding:6px 11px;border-radius:5px;color:#f7e4b8;font-size:13px;white-space:nowrap;border:1px solid #ffdc8033}
+.spot.done i{animation:none;background:#244c46;border-color:#7ac9b0;color:#abf8d5;box-shadow:none}
+.spot.done{opacity:.65}
+@keyframes pulse{50%{box-shadow:0 0 30px #ffd779,0 0 0 9px #ffd77915;transform:scale(1.1)}}
+.layer{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#040b15a8;backdrop-filter:blur(4px);padding:18px}
+.hidden{display:none!important}
+#intro{background:linear-gradient(90deg,#030b16e8,#0a152877 55%,#020b1433);backdrop-filter:none;justify-content:flex-start;padding-left:9%}
+.titlebox{max-width:650px;animation:rise 1s ease}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:13px;letter-spacing:6px;color:#e9cb88}
+h1,h2,h3{font-family:"Batang","Nanum Myeongjo",serif;font-weight:500}
+h1{font-size:clamp(45px,7.5vw,114px);letter-spacing:-4px;line-height:1.2;margin:18px 0;color:#f8e6bd;text-shadow:0 4px 32px #bd873b55}
+.subtitle{font-size:clamp(18px,2.5vw,35px);letter-spacing:6px;margin-bottom:30px;font-family:serif;color:#d6c4a2}
+.titlebox p{color:#c8d2dd;line-height:1.85;font-size:16px}
+.primary{background:linear-gradient(135deg,#f4da9d,#b99751);color:#211a12;font-weight:bold;border:1px solid #ffe8b0;box-shadow:0 4px 25px #c89a4333}
+.primary:hover{background:#ffe1a0}
+.start{padding:16px 36px;font-size:19px;letter-spacing:3px}
+.panel{width:min(620px,96vw);max-height:92dvh;overflow:auto;border:1px solid #b3955c99;border-radius:17px;background:linear-gradient(145deg,#1a2c3e,#0a1522 80%);box-shadow:0 20px 100px #000a,inset 0 0 45px #bb8f3510;padding:clamp(20px,3vw,38px);animation:rise .35s ease}
+.panel h2{font-size:28px;line-height:1.5;margin:10px 0 15px;color:#f3d9a3}
+.panel p{line-height:1.85;color:#d4dee7;white-space:pre-line}
+.options{display:grid;gap:10px;margin:20px 0}
+.options button{text-align:left;padding:14px;background:#213749;font-size:16px}
+.options button:hover{background:#6c573a}
+.options button.good{background:#235347;border-color:#7ed8ac}
+.options button.bad{background:#61383b;border-color:#cf8585}
+#feedback{min-height:28px;white-space:pre-line;line-height:1.65;color:#f6d994;margin:12px 0}
+.footer{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap}
+#story{align-items:flex-end;background:linear-gradient(transparent 20%,#030b1690);backdrop-filter:none;padding-bottom:6vh}
+#story .panel{width:min(860px,94vw);background:#071422ed}
+#storyText{font-size:clamp(16px,1.7vw,21px);margin:12px 0}
+#speaker{letter-spacing:3px;color:#f0cf89;font-size:17px}
+#toast{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);z-index:20;max-width:90%;text-align:center;padding:13px 23px;border:1px solid #cda76066;background:#061422ef;border-radius:20px;color:#ffe4a7;pointer-events:none}
+#noteContent{max-height:52vh;overflow:auto;line-height:1.8}
+.entry{background:#ffffff06;border-left:2px solid #deb66b;padding:12px 15px;margin:10px 0;color:#dfe8ed}
+textarea,input{width:100%;border:1px solid #c9b48755;background:#071420;color:#fff;padding:14px;border-radius:8px;resize:vertical}
+hr{border:0;border-top:1px solid #d6bd8533;margin:20px 0}
+#bar{height:3px;background:#ffffff18;position:absolute;top:0;width:100%}
+#fill{height:100%;background:#e2bc6b;transition:width .5s}
+.meta{font-size:13px;color:#b9c5d2;letter-spacing:1px;margin:22px 0}
+#name{max-width:260px;display:block;margin:18px 0}
+#pause .panel{text-align:center}
+.urgent{color:#ff8479;animation:pulse 2s infinite}
+@media(max-width:700px){
+.top{padding:12px;align-items:flex-start;flex-wrap:wrap}
+#mission{order:3;width:100%;padding:7px;font-size:13px}
+.actions{gap:5px}.actions button,.right button{padding:9px;font-size:13px}
+.clock{font-size:20px}
+.bottom{padding:12px;flex-wrap:wrap;justify-content:center}
+.piece{width:23px;height:23px;margin:3px}.pieces{gap:6px}
+.spot span{font-size:11px;padding:4px 6px}.spot i{width:29px;height:29px}
+#intro{padding:25px}.titlebox p{font-size:14px}
+.subtitle{letter-spacing:3px}
+.panel h2{font-size:23px}.options button{font-size:14px}
+}
+@media(max-height:530px){
+h1{font-size:45px;margin:8px 0}.subtitle{font-size:20px;margin:8px 0}
+.titlebox p,.meta{margin:6px 0;font-size:13px}#name{margin:7px 0;padding:8px}
+.start{padding:10px 24px}.top,.bottom{padding:9px 2%}
+.panel{padding:18px}.panel h2{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="art"></canvas>
+<canvas id="fx"></canvas>
+<div id="shade"></div>
+<div id="spots"></div>
+<div id="hud" class="hidden">
+<div id="bar"><div id="fill"></div></div>
+<div class="top">
+<div class="location"><small id="chapter"></small><div id="place"></div></div>
+<div id="mission"></div>
+<div class="actions">
+<div id="timer" class="clock">40:00</div>
+<button id="sound" onclick="toggleSound()" aria-label="음악 켜기 끄기">♫ 켬</button>
+<button onclick="pauseGame()" aria-label="일시정지">Ⅱ</button>
+</div>
+</div>
+<div class="bottom">
+<div><small>기록의 조각</small><div class="pieces" id="pieces"></div></div>
+<div class="right">
+<button onclick="showNote()">▤ 역사 수첩</button>
+<button onclick="hint()">✧ 기록이의 힌트</button>
+<button onclick="fullscreen()">⛶</button>
+</div>
+</div>
+</div>
+<div class="layer" id="intro">
+<div class="titlebox">
+<div class="eyebrow">HISTORY · ESCAPE ROOM</div>
+<h1>역사의 조각</h1>
+<div class="subtitle">사라진 시간의 기록</div>
+<p>어느 날, 박물관의 시간이 멈췄다.<br>기억 속에서 사라지는 일곱 시대.<br>남은 시간은 단 40분.</p>
+<div class="meta">초등 한국사　·　7개 시대　·　30개의 단서</div>
+<input id="name" maxlength="12" placeholder="탐험가 이름 입력 (선택)">
+<button class="primary start" onclick="start()">탐험 시작　→</button>
+<button onclick="toggleSound()" id="introSound">♫ 음악 켬</button>
+<p style="font-size:12px;color:#9faebc">이어폰 사용을 권장합니다. 시작하면 음악이 재생됩니다.</p>
+</div>
+</div>
+<div id="story" class="layer hidden">
+<div class="panel">
+<div id="speaker"></div>
+<p id="storyText"></p>
+<div class="footer"><small id="storyCount"></small><button class="primary" id="nextStory" onclick="advance()">계속하기 →</button></div>
+</div>
+</div>
+<div id="quiz" class="layer hidden">
+<div class="panel">
+<small id="qtag"></small>
+<h2 id="question"></h2>
+<p id="context"></p>
+<div id="answers" class="options"></div>
+<div id="feedback" aria-live="polite"></div>
+<div class="footer"><button onclick="closeQuiz()">← 돌아가기</button><button id="qHint" onclick="hint()">✧ 힌트</button><button class="primary hidden" id="confirm" onclick="finishQuiz()">기록 복원 →</button></div>
+</div>
+</div>
+<div class="layer hidden" id="note">
+<div class="panel">
+<small>ARCHIVE OF TIME</small><h2>역사 수첩</h2>
+<div id="noteContent"></div>
+<div class="footer"><span id="noteStats" class="gold"></span><button onclick="hide('note')">닫기</button></div>
+</div>
+</div>
+<div class="layer hidden" id="pause">
+<div class="panel"><small>TIME PAUSED</small><h2>잠시 멈춘 시간</h2>
+<p>탐험과 음악을 일시 정지했습니다.</p>
+<button class="primary" onclick="resumeGame()">계속 탐험하기</button>
+<button onclick="restart()">처음부터</button></div>
+</div>
+<div class="layer hidden" id="ending">
+<div class="panel">
+<small id="endLabel"></small><h2 id="endTitle"></h2><p id="endText"></p>
+<div id="reflection"><textarea id="thought" rows="3" placeholder="우리는 왜 역사를 배워야 할까요? 내 생각을 적어 보세요."></textarea>
+<div class="footer"><button class="primary" onclick="complete()">마지막 기록 남기기</button></div></div>
+<div id="endActions" class="hidden footer"><button onclick="showFinalNotes()">학습 기록 보기</button><button onclick="restart()" class="primary">다시 도전하기</button></div>
+</div>
+</div>
+<div id="toast" class="hidden"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function show(id){$(id).classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+const chapters=[
+{
+name:'꺼져 가는 불씨',place:'선사시대 강가 마을',piece:'시작',
+story:'강가에 어둠이 내려앉았어. 마을 사람들이 도구의 쓰임을 모두 잊어버렸대. 모닥불이 꺼지기 전에 흔적을 찾아보자.',
+colors:['#15283d','#b97048','#414d47','#17282b'],
+q:[
+['주먹도끼','이 도구를 주로 사용한 시대는?','돌을 깨뜨려 날카롭게 만든 뗀석기야.','구석기 시대|신석기 시대|청동기 시대','구석기 시대 사람들은 뗀석기를 사용하며 사냥과 채집을 했어.','돌을 깨뜨려 만든 도구에 주목해.'],
+['토기 조각','빗살무늬 토기와 관련 깊은 생활은?','토기 안에 곡식의 흔적이 남아 있다.','강가에 정착해 농사를 짓기 시작했다|철로 만든 농기구를 사용했다|금속 활자로 책을 인쇄했다','신석기 시대에는 농경을 시작하고 움집에서 정착 생활을 했어.','음식을 저장할 그릇이 필요한 생활을 생각해 봐.'],
+['갈돌과 갈판','갈돌과 갈판은 무엇을 하는 데 썼을까?','평평한 돌 위에 작은 곡식 알갱이가 남아 있다.','곡식이나 열매를 갈기|시간 측정하기|옷감에 글자 새기기','갈돌과 갈판은 곡식과 열매 등을 가는 도구야.','곡식의 흔적이 단서야.'],
+['고인돌','시대를 오래된 순서대로 연결해 보자.','시대의 순서대로 세 단어를 눌러 줘.','구석기 시대|신석기 시대|청동기 시대','청동기 시대에는 지배층이 나타났고 고인돌이 만들어졌어.','뗀석기, 간석기, 청동기의 순서야.',1]
+]},
+{
+name:'사라진 세 나라의 지도',place:'고구려 고분',piece:'성장',
+story:'고분 벽화가 빛을 잃고 있어. 역사 수첩이 여러 나라의 문화유산 그림을 불러왔어. 기록의 주인을 되찾아 주자.',
+colors:['#101b2a','#6e5144','#52443b','#191b20'],
+q:[
+['옛 지도','한강 유역을 차지하고 전성기를 맞은 6세기 신라의 왕은?','지도에 북쪽으로 뻗어 가는 신라의 영토가 표시되어 있다.','진흥왕|근초고왕|광개토 대왕','진흥왕은 한강 유역을 차지하며 신라의 영토를 넓혔어.','신라의 왕을 찾아봐.'],
+['비석 탁본','만주 지역으로 영토를 크게 넓힌 고구려의 왕은?','왕의 업적이 거대한 비석에 새겨져 있다.','광개토 대왕|무령왕|법흥왕','광개토 대왕은 고구려의 영토를 크게 넓혔고, 장수왕은 아버지의 업적을 기리는 비를 세웠어.','이름에 땅을 넓혔다는 의미가 들어 있어.'],
+['금동 대향로','섬세한 금속 공예 기술이 담긴 금동 대향로의 주인은?','뚜껑 위에는 봉황이 있고 산과 동물의 모습이 보인다.','백제|고구려|발해','백제 금동 대향로는 백제의 뛰어난 공예 기술을 보여 줘.','부여에서 발견된 문화유산이야.'],
+['찢어진 연표','사건을 일어난 순서대로 눌러 보자.','흩어진 기록을 시간순으로 정리해 줘.','백제 멸망|고구려 멸망|신라의 삼국 통일 완성','660년 백제, 668년 고구려가 멸망했고 676년 신라가 당의 세력을 몰아냈어.','660년, 668년, 676년 순서야.',1]
+]},
+{
+name:'달빛 아래 사라진 보물',place:'불국사의 밤',piece:'문화',
+story:'달빛 아래 두 석탑이 나타났어. 그런데 북쪽에 있었던 나라의 이름이 지도에서 지워졌어. 사찰에 남은 기록을 조사하자.',
+colors:['#0b1c37','#456884','#284654','#101f2c'],
+q:[
+['석탑','불국사에 함께 있는 두 탑은?','하나는 단정하고 하나는 화려한 모습을 하고 있다.','석가탑과 다보탑|미륵사지 석탑과 다보탑|정림사지 오층 석탑과 석가탑','불국사에는 석가탑과 다보탑이 있어.','불국사 마당의 대표적인 두 탑이야.'],
+['두루마리','고구려 유민과 말갈인 등을 이끌고 발해를 세운 인물은?','698년에 새로운 나라를 세웠다는 기록이다.','대조영|김유신|왕건','대조영은 698년에 발해를 세웠어.','발해를 건국한 사람은 대씨야.'],
+['북쪽 지도','남북국 시대를 이루는 두 나라는?','한반도 남쪽과 북쪽의 넓은 지역에 두 나라가 보인다.','통일신라와 발해|백제와 가야|고려와 조선','통일신라와 발해가 함께 존재한 시기를 남북국 시대라고 해.','북쪽 나라의 별명은 해동성국이야.'],
+['석굴암 기록','불국사와 석굴암에 담긴 종교는?','돌로 만든 부처의 모습이 기록되어 있다.','불교|유교|천주교','통일신라에서는 불교문화가 크게 발달했어.','부처의 가르침을 따르는 종교야.']
+]},
+{
+name:'불타는 기록의 창고',place:'고려의 기록 창고',piece:'의지',
+story:'창고 사이로 붉은 빛이 번지고 있어. 전쟁 속에서도 기록을 남기려 했던 고려 사람들의 마음을 찾아보자.',
+colors:['#241e2a','#a35337','#483831','#18191e'],
+q:[
+['왕건의 기록','후삼국을 통일한 인물은?','918년에 고려를 세웠고 936년에 후삼국을 통일했어.','왕건|궁예|견훤','왕건은 고려를 세우고 후삼국을 통일했어.','고려의 첫 번째 왕이야.'],
+['외교 문서','거란의 침입 때 외교 담판으로 강동 6주를 확보한 인물은?','고려가 고구려를 계승했다는 주장을 펼쳤다.','서희|강감찬|최영','서희는 거란의 소손녕과 담판을 벌여 강동 6주를 확보할 근거를 마련했어.','귀주 대첩을 이끈 장군과 구분해 봐.'],
+['나무 목판','팔만대장경을 만든 중요한 이유는?','수많은 나무판에 불교 경전을 새겼다.','부처의 힘으로 몽골의 침입을 물리치기 위해|새로운 한글을 보급하기 위해|삼국을 통일하기 위해','고려 사람들은 몽골의 침입을 극복하려는 마음을 담아 팔만대장경을 만들었어.','몽골의 침입과 불교 신앙을 연결해 봐.'],
+['금속 활자','금속 활자 인쇄의 특징은?','작은 금속 조각마다 글자가 하나씩 새겨져 있다.','글자를 다시 조합하여 다른 책도 인쇄할 수 있다|한 권의 책만 만들 수 있다|종이에 손으로만 쓴다','금속 활자는 글자를 조합해 여러 책을 인쇄할 수 있어. 고려의 직지는 현존하는 가장 오래된 금속 활자 인쇄본이야.','글자 조각을 따로 움직일 수 있어.']
+]},
+{
+name:'세종의 비밀 서재',place:'경복궁 집현전',piece:'지혜',
+story:'비 내리는 밤, 책상 위 원고에서 글자가 사라지고 있어. 백성을 위해 만든 글자와 과학 기구의 비밀을 풀어 보자.',
+colors:['#102536','#526d70','#374f50','#12272c'],
+q:[
+['건국 문서','1392년에 조선을 세운 인물은?','새 나라의 수도를 한양으로 옮겼다.','이성계|이방원|정도전','이성계는 1392년에 조선을 세웠어. 정도전은 새 나라의 제도를 마련하는 데 기여했어.','조선 태조의 이름이야.'],
+['도성 지도','조선이 나라를 다스리는 데 중심으로 삼은 사상은?','도성의 문 이름에는 인, 의, 예, 지와 관련된 뜻이 담겨 있다.','유교|불교|천주교','조선은 유교를 바탕으로 나라의 제도와 질서를 정비했어.','인의예지를 중요하게 여겨.'],
+['측우기','측우기로 측정할 수 있는 것은?','농사를 위해 하늘에서 내리는 물을 모았다.','강수량|바람의 방향|별의 위치','측우기는 내린 비의 양을 측정하는 기구야.','한자 우(雨)는 비를 뜻해.'],
+['훈민정음','세종이 훈민정음을 만든 가장 중요한 목적은?','백성이 말하고 싶은 바가 있어도 자신의 뜻을 제대로 펴지 못했다.','백성이 쉽게 읽고 자신의 뜻을 표현하도록 돕기 위해|양반만 글자를 사용하도록 하기 위해|다른 나라의 글자를 없애기 위해','세종은 백성들이 쉽게 글을 익혀 사용할 수 있도록 훈민정음을 만들었어.','세종의 애민 정신을 떠올려 봐.'],
+['비밀 상자','훈민정음 반포 연도 네 자리를 찾아라.','1443년에 창제하고 3년 뒤에 반포했다.','1446|1443|1492','훈민정음은 1443년에 창제되고 1446년에 반포되었어.','1443에 3을 더해 봐.']
+]},
+{
+name:'바다에 남겨진 일기',place:'임진왜란의 바닷가',piece:'용기',
+story:'비바람 속에서 젖은 일기가 발견됐어. 나라를 지키기 위해 노력한 사람들의 이름을 되살려야 해.',
+colors:['#0e2035','#536b7e','#284352','#0c1e2d'],
+q:[
+['젖은 연표','다음 사건을 오래된 순서대로 눌러 줘.','조선의 기록을 시간순으로 정리하자.','조선 건국|훈민정음 반포|임진왜란 발생','1392년 조선 건국, 1446년 훈민정음 반포, 1592년 임진왜란 발생 순서야.','임진왜란은 1592년에 일어났어.',1],
+['난중일기','전쟁 중 자신의 경험과 생각을 기록한 난중일기의 저자는?','조선 수군을 이끈 장군의 일기다.','이순신|권율|곽재우','이순신은 전쟁 중 겪은 여러 일을 난중일기에 기록했어.','조선 수군을 이끈 인물이야.'],
+['행주산성 그림','행주 대첩에서 활약한 장군은?','1593년 행주산성에서 백성들과 함께 활약했다.','권율|이순신|강감찬','권율은 행주 대첩을 승리로 이끌었어.','이름이 두 글자인 조선의 장군이야.'],
+['백성의 편지','나라를 지키기 위해 백성들이 자발적으로 조직한 군대는?','곽재우를 비롯한 많은 사람이 스스로 나섰다.','의병|화랑|별무반','의병은 나라를 지키기 위해 백성들이 자발적으로 일으킨 군대야.','의로운 뜻으로 모인 사람들이야.'],
+['피란민 일기','임진왜란을 극복한 과정을 가장 잘 설명한 문장은?','관리와 군인, 승려, 평범한 백성들이 각자의 자리에서 힘을 모았다.','여러 계층의 사람들이 함께 노력했다|한 사람의 힘으로 모든 위기를 해결했다|백성들은 전쟁과 아무 관련이 없었다','임진왜란을 극복하는 과정에서 다양한 계층의 사람들이 힘을 보탰어.','일기 속에 등장하는 사람들을 살펴봐.']
+]},
+{
+name:'눈 내리는 남한산성',place:'겨울의 남한산성',piece:'기억',
+story:'마지막 기록이 남한산성에 숨겨져 있어. 서로 다른 두 주장과 전쟁을 겪은 백성의 마음을 읽어 보자.',
+colors:['#13243c','#8ba4b6','#526b7d','#263d50'],
+q:[
+['광해군의 기록','광해군은 명과 후금 사이에서 어떤 외교를 펼쳤을까?','두 나라 사이에서 조선의 피해를 줄이려 했다.','중립 외교|쇄국 정책|북진 정책','광해군은 명과 후금 사이에서 어느 한쪽에만 치우치지 않으려는 외교를 펼쳤어.','두 나라 사이에서 균형을 유지하려 했어.'],
+['왕의 문서','병자호란이 일어난 배경과 관련 깊은 것은?','인조가 왕이 된 뒤 조선과 후금의 관계가 나빠졌다.','조선이 명을 가까이하고 후금과 거리를 두었다|신라가 당과 연합했다|고려가 후삼국을 통일했다','인조반정 이후 친명배금 정책으로 후금과 갈등이 깊어졌고, 이후 청의 요구를 거부하면서 병자호란이 일어났어.','인조 때 조선과 청의 관계를 생각해 봐.'],
+['두 상소문','최명길이 주장한 주화론에 가까운 의견은?','두 신하 모두 나라를 걱정했지만 방법이 달랐다.','청과 화의를 맺어 백성의 피해를 줄이자|끝까지 청과 싸워야 한다|수도를 경주로 옮기자','최명길은 화의를 주장했고 김상헌은 청에 맞서 싸우자는 척화론을 주장했어.','주화의 화는 화해한다는 뜻이야.'],
+['백성의 편지','병자호란 이후 나타난 결과는?','전쟁이 끝났지만 고향으로 돌아오지 못한 사람들이 많았다.','많은 조선 사람이 청에 포로로 끌려갔다|발해가 건국되었다|조선이 명을 정복했다','조선은 청에 항복했고 많은 사람이 포로로 끌려가는 아픔을 겪었어.','편지의 주인공이 고향으로 돌아오지 못한 이유를 생각해 봐.']
+]}
+];
+let chapter=0,found=new Set(),notes=[],earned=0,time=2400,active=false,paused=false,current=-1;
+let clockBase=0,valid=false,storyList=[],storyIndex=0,afterStory=null,wrong=0,hints=0;
+let player='탐험가',scene=-1,order=[],soundOn=true,toastTimeout;
+const art=$('art'),fx=$('fx'),ctx=art.getContext('2d'),f=fx.getContext('2d');
+const W=1600,H=900;
+art.width=fx.width=W;art.height=fx.height=H;
+let seed=4;
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function polygon(points,color,stroke){
+ ctx.fillStyle=color;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+function line(x,y,X,Y,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke()}
+function light(x,y,r,c){let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'#ffc86a00');circle(x,y,r,g)}
+function pine(x,y,s,c){rect(x-s*.04,y-s,s*.08,s,c);for(let i=0;i<5;i++){let yy=y-s+i*s*.15,ww=s*(.13+i*.045);polygon([[x,yy],[x-ww,yy+s*.43],[x+ww,yy+s*.43]],c)}}
+function mountains(y,h,col){
+ let p=[[0,H]];
+ for(let x=0;x<=1640;x+=20)p.push([x,y+Math.sin(x/140)*h*.4+Math.sin(x/63)*h*.25+rand()*h*.2]);
+ p.push([1640,H]);polygon(p,col)
+}
+function roof(x,y,w,c){
+ polygon([[x-w*.53,y+15],[x-w*.4,y+12],[x-w*.22,y-45],[x,y-98],[x+w*.22,y-45],[x+w*.4,y+12],[x+w*.53,y+15],[x+w*.46,y+42],[x-w*.46,y+42]],c,'#ac927052');
+ for(let i=-8;i<=8;i++)line(x+i*w*.026,y-83+Math.abs(i)*6,x+i*w*.057,y+32,'#c8ab7950',2);
+ line(x-w*.52,y+17,x+w*.52,y+17,'#a6917355',4)
+}
+function house(x,y,w,h){
+ rect(x-w/2,y,w,h,'#482f27');
+ for(let i=0;i<5;i++){
+  let xx=x-w*.46+i*w*.19;
+  rect(xx,y+24,w*.15,h-43,'#c58c4c');
+  rect(xx+5,y+27,w*.15-10,h-51,'#e8b66b');
+  for(let j=1;j<4;j++)line(xx+j*w*.037,y+25,xx+j*w*.037,y+h-18,'#644531',3);
+  for(let j=1;j<6;j++)line(xx,y+24+(h-45)*j/6,xx+w*.15,y+24+(h-45)*j/6,'#644531',3)
+ }
+ for(let i=0;i<=5;i++)rect(x-w/2+i*w/5-8,y,16,h+25,'#39251f');
+ rect(x-w*.55,y+h,w*1.1,20,'#655c50');roof(x,y,w*1.2,'#182933');
+ light(x,y+h*.5,w*.65,'#ffb45b33')
+}
+function tower(x,y,s){
+ for(let i=0;i<3;i++){
+ let w=s*(1-i*.18),yy=y-i*s*.57;
+ rect(x-w*.24,yy-s*.47,w*.48,s*.5,'#8e928b');
+ polygon([[x-w*.6,yy-s*.4],[x-w*.25,yy-s*.66],[x+w*.25,yy-s*.66],[x+w*.6,yy-s*.4]],'#b1b1a4');
+ rect(x-w*.56,yy-s*.4,w*1.12,9,'#555f62')
+ }
+ rect(x-s*.65,y,1.3*s,27,'#8c948f');rect(x-s*.07,y-s*2.1,s*.14,s*.35,'#b5ab91')
+}
+function scroll(x,y,s){
+ ctx.save();ctx.translate(x,y);ctx.rotate(-.12);rect(-s/2,-s*.35,s,s*.7,'#c6ad78');
+ for(let i=0;i<7;i++)line(-s*.4,-s*.25+i*s*.08,s*.37-rand()*25,-s*.25+i*s*.08,'#5f4935',2);
+ for(let k of [-1,1])rect(k*s*.48-5,-s*.42,10,s*.84,'#624433');ctx.restore()
+}
+function book(x,y,s){
+ ctx.save();ctx.translate(x,y);
+ light(0,0,s*1.5,'#efb85c66');
+ for(let k of [-1,1]){
+ polygon([[0,-s*.28],[k*s*.9,-s*.45],[k*s,s*.27],[0,s*.46]],'#805831','#d7b46b');
+ polygon([[0,-s*.32],[k*s*.86,-s*.49],[k*s*.95,s*.19],[0,s*.38]],'#e4ca94','#ffeaba');
+ for(let j=0;j<8;j++)line(k*s*.1,-s*.22+j*s*.068,k*s*.8,-s*.37+j*s*.068,'#96744c',2)
+ }ctx.restore()
+}
+function pot(x,y,s){
+ polygon([[x-s*.35,y-s],[x+s*.35,y-s],[x+s*.53,y-s*.6],[x+s*.12,y],[x-s*.12,y],[x-s*.53,y-s*.6]],'#996348','#d8a276');
+ for(let i=0;i<6;i++)line(x-s*.34+i*s*.12,y-s*.88,x-s*.17+i*s*.08,y-s*.49,'#52382d',3)
+}
+function drawScene(n){
+ scene=n;seed=100+n;ctx.clearRect(0,0,W,H);
+ const c=n<0?['#09162b','#42536b','#283746','#0d1726']:chapters[n].colors;
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c[0]);g.addColorStop(.57,c[1]);g.addColorStop(1,c[3]);rect(0,0,W,H,g);
+ for(let i=0;i<155;i++)circle(rand()*W,rand()*420,rand()*1.7,'#fff0cf88');
+ light(1190,198,250,'#fff1bc44');circle(1190,198,65,'#f9e4b9');
+ mountains(397,150,c[2]);mountains(505,120,c[3]);
+ for(let i=0;i<55;i++)pine(rand()*W,570+rand()*70,45+rand()*150,'#12252cd9');
+ rect(0,590,W,310,c[3]);
+ for(let i=0;i<150;i++){let x=rand()*W,y=590+rand()*310;line(x,y,x+rand()*110,y,'#c5c9a30f',rand()*4)}
+ if(n===-1){
+ for(let i=0;i<7;i++){
+ let x=60+i*250;rect(x,0,38,740,'#101a28');rect(x+5,0,5,740,'#aa85544d');
+ rect(x-22,105,82,30,'#151f2c');
+ }
+ rect(0,0,W,104,'#0c1626');
+ for(let i=0;i<5;i++){let x=850+i*152;rect(x,180,120,320,'#162638');for(let j=0;j<4;j++){for(let k=0;k<8;k++){let h=30+rand()*35;rect(x+5+k*14,250+j*74-h,11,h,['#765038','#694033','#314655','#836447'][Math.floor(rand()*4)])}rect(x,250+j*74,120,9,'#392d29')}}
+ light(1150,435,470,'#edb85c48');
+ polygon([[830,612],[1410,612],[1540,810],[710,810]],'#49342c','#ad8251');
+ rect(710,810,830,60,'#261c1d');book(1135,600,240);
+ for(let i=0;i<4;i++){let x=870+i*185;rect(x,430,8,110,'#ac8b5c');circle(x+4,430,9,'#ffe7a3');light(x,430,85,'#ffb34c77')}
+ }
+ if(n===0){
+ polygon([[0,510],[560,520],[900,640],[0,710]],'#536d73');
+ for(let i=0;i<80;i++){let x=rand()*600,y=540+rand()*110;line(x,y,x+rand()*80,y,'#f3cf8b44',2)}
+ for(let [x,y,s] of [[1090,570,330],[480,495,210]]){
+ polygon([[x-s,y],[x,y-s*.85],[x+s,y]],'#a37c46','#d6a561');
+ for(let i=0;i<90;i++)line(x+rand()*30-15,y-s*.8,x+(rand()-.5)*s*2,y,'#49332450',3);
+ polygon([[x-s*.22,y],[x,y-s*.4],[x+s*.22,y]],'#241e1b');
+ }
+ rect(1260,575,55,90,'#716d63');rect(1400,575,60,90,'#77756d');
+ polygon([[1210,566],[1240,528],[1490,515],[1520,575]],'#939185');
+ pot(445,755,117);pot(535,720,77);
+ for(let i=0;i<9;i++){let a=i*6.28/9;circle(808+95*Math.cos(a),695+30*Math.sin(a),21,'#6e675b')}
+ light(808,665,260,'#ff9a4244');
+ polygon([[205,710],[262,600],[299,675],[265,743]],'#96958b','#d3d1bf');
+ }
+ if(n===1){
+ for(let k of [0,1])for(let j=0;j<12;j++)for(let i=0;i<5;i++)rect(k?1230+i*90:i*82-70,j*75,79,72,['#443e39','#514841','#393b3b'][Math.floor(rand()*3)]);
+ polygon([[0,0],[1600,0],[1250,220],[350,220]],'#25272a');
+ rect(350,160,900,420,'#715741');
+ for(let i=0;i<13;i++){let x=390+i*67;line(x,192,x,538,'#381e1c22',2)}
+ for(let i=0;i<5;i++){let x=470+i*162;circle(x,300,31,'#bd9264');polygon([[x,330],[x-60,480],[x+60,480]],i%2?'#914a36':'#40575a');line(x-48,412,x+50,350,'#af8c58',15)}
+ rect(635,554,330,130,'#4c4540');rect(600,530,400,35,'#827668');
+ scroll(780,595,155);
+ light(260,440,260,'#ffb55e77');light(1350,440,260,'#ffb55e77')
+ }
+ if(n===2){house(790,340,650,220);tower(340,665,160);tower(1270,665,150);for(let i=0;i<6;i++)rect(515-i*22,590+i*27,550+i*44,22,'#726f66');scroll(850,720,145)}
+ if(n===3){
+ for(let k=0;k<2;k++){let x=k?1070:25;rect(x,140,500,580,'#342721');
+ for(let j=0;j<6;j++){for(let i=0;i<8;i++){rect(x+14+i*59,155+j*90,52,75,'#72503a');for(let a=0;a<8;a++)line(x+18+i*59,162+j*90+a*8,x+58+i*59,162+j*90+a*8,'#32241d',3)}rect(x,230+j*90,500,11,'#191919')}}
+ house(800,330,360,230);light(800,500,270,'#ff764633');
+ }
+ if(n===4){house(800,240,1370,340);rect(0,570,1600,330,'#332a25');
+ for(let i=0;i<12;i++)line(800+(i-6)*100,570,800+(i-6)*220,900,'#b28b5833',3);
+ for(let x of [250,1350]){rect(x,410,37,125,'#c19e69');light(x+19,395,160,'#ffb94699')}
+ }
+ if(n===5){
+ rect(0,420,W,480,'#1a3f52');
+ for(let i=0;i<240;i++){let x=rand()*W,y=430+rand()*460;line(x,y,x+rand()*140,y+rand()*5,'#a2bed844',2)}
+ for(let [x,y,s] of [[1050,500,1],[300,470,.6]]){
+ polygon([[x-210*s,y],[x+210*s,y],[x+155*s,y+70*s],[x-150*s,y+70*s]],'#312c29');
+ rect(x-5,y-280*s,10,280*s,'#3a3029');polygon([[x+8,y-270*s],[x+155*s,y-220*s],[x+145*s,y-34*s],[x+8,y-33*s]],'#b7ad91');
+ for(let i=0;i<5;i++)line(x+8,y-240*s+i*45*s,x+150*s,y-210*s+i*40*s,'#635744',3)
+ }
+ }
+ if(n===6){
+ rect(0,600,W,300,'#a6b7c2');house(850,330,500,215);
+ for(let i=0;i<20;i++){let x=i*85;rect(x,510,82,110,'#546375');rect(x,492,82,18,'#d3e0e5');rect(x,555,82,4,'#263b51')}
+ for(let x of [80,190,1390,1510])pine(x,680,350,'#193241');
+ }
+ if(n>=3){
+ polygon([[365,625],[1235,625],[1450,835],[150,835]],'#664633','#9b7956');
+ rect(150,835,1300,65,'#35251e');
+ for(let i=0;i<14;i++)line(270,650+i*12,1300,650+i*12,'#cea36618');
+ book(790,703,155);scroll(470,712,155);scroll(1120,717,140);
+ light(770,670,315,'#f8b65d33')
+ }
+ for(let i=0;i<2800;i++){let a=rand()*.045;rect(rand()*W,rand()*H,rand()*3+1,1,'rgba(255,231,177,'+a+')')}
+}
+const dust=Array.from({length:125},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+.6,v:Math.random()*1.8+.5}));
+let lastFrame=0;
+function animate(t){
+ requestAnimationFrame(animate);if(t-lastFrame<32||paused)return;lastFrame=t;
+ f.clearRect(0,0,W,H);
+ for(let p of dust){
+ let rain=scene===4||scene===5,snow=scene===6;
+ p.y+=rain?p.v*9:snow?p.v:-p.v*.3;
+ p.x+=rain?-3:Math.sin(t/1500+p.y/100)*.45;
+ if(p.y>H)p.y=0;if(p.y<0)p.y=H;if(p.x<0)p.x=W;
+ f.beginPath();
+ if(rain){f.strokeStyle='#b7d9ed44';f.moveTo(p.x,p.y);f.lineTo(p.x-6,p.y+22);f.stroke()}
+ else{f.fillStyle=snow?'#edf7ffe0':'rgba(255,215,137,'+(.25+.2*Math.sin(t/900+p.x))+')';f.arc(p.x,p.y,snow?p.r:p.r*.6,0,7);f.fill()}
+ }
+ if(scene===0||scene===3){
+ let x=scene===0?808:800,y=scene===0?695:535;
+ for(let i=0;i<22;i++){
+ let phase=(t/1200+i*.051)%1;
+ f.fillStyle=`rgba(255,${110+Math.floor(phase*100)},48,${(1-phase)*.65})`;
+ f.beginPath();f.arc(x+Math.sin(i*22+t/300)*42*(1-phase),y-120*phase,28*(1-phase)+2,0,7);f.fill()
+ }}
+ if(scene===-1){
+ f.shadowColor='#ffe1a0';f.shadowBlur=22;f.fillStyle='#fbe7b5';f.font='36px serif';f.fillText('✧',1120+Math.sin(t/1200)*15,425+Math.cos(t/1000)*20);f.shadowBlur=0;
+ }
+}
+let ac,master,musicTimer,beat=0;
+function setupAudio(){
+ try{
+ if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.19;master.connect(ac.destination)}
+ if(ac.state==='suspended')ac.resume()
+ }catch(e){soundOn=false}
+}
+function tone(freq,duration,volume=.23,kind='sine',delay=0){
+ if(!soundOn||!ac||paused)return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+ o.type=kind;o.frequency.value=freq;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.08);
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+duration+.1)
+}
+function music(){
+ if(!soundOn||paused||!ac)return;
+ const melody=[0,3,7,10,7,5,3,0,-2,0,5,7,3,0,-5,-2];
+ let n=Math.max(0,scene),base=[196,174.61,220,164.81,196,174.61,146.83][n];
+ let i=beat%16;
+ let hz=base*Math.pow(2,melody[i]/12);
+ if(i%4===0){tone(base/2,4,.18);tone(base*.75,3.8,.1);tone(base,3.2,.045)}
+ if(i!==7&&i!==15){
+ tone(hz,2.5,.17);tone(hz*2,1.3,.035,'triangle');tone(hz*1.5,1.9,.04,'sine',.23)
+ }
+ if(n===5&&beat%2===0)tone(82,1,.09,'triangle');
+ beat++
+}
+function startMusic(){
+ clearInterval(musicTimer);
+ if(!soundOn||paused)return;
+ setupAudio();if(!ac)return;
+ master.gain.setTargetAtTime(.19,ac.currentTime,.1);
+ beat=0;music();musicTimer=setInterval(music,[850,980,870,800,910,700,1050][Math.max(0,scene)])
+}
+function toggleSound(){
+ soundOn=!soundOn;
+ if(soundOn){setupAudio();startMusic()}else{clearInterval(musicTimer);if(ac)master.gain.setTargetAtTime(0,ac.currentTime,.05)}
+ $('sound').textContent=soundOn?'♫ 켬':'♫ 끔';
+ $('introSound').textContent=soundOn?'♫ 음악 켬':'♫ 음악 끔'
+}
+function chime(){[392,493.88,587.33,783.99].forEach((n,i)=>tone(n,1.3,.22,'sine',i*.13))}
+function toast(msg){clearTimeout(toastTimeout);$('toast').textContent=msg;show('toast');toastTimeout=setTimeout(()=>hide('toast'),3200)}
+function story(lines,callback){storyList=lines;storyIndex=0;afterStory=callback;show('story');renderStory()}
+function renderStory(){
+ $('speaker').textContent=storyList[storyIndex][0];$('storyText').textContent=storyList[storyIndex][1];
+ $('storyCount').textContent=(storyIndex+1)+' / '+storyList.length;
+ $('nextStory').textContent=storyIndex===storyList.length-1?'확인 →':'계속하기 →'
+}
+function advance(){if(++storyIndex<storyList.length)renderStory();else{hide('story');if(afterStory)afterStory()}}
+function start(){
+ player=$('name').value.trim()||'탐험가';hide('intro');startMusic();
+ story([
+ ['국립역사박물관 · 오후 4시',player+'은 친구들과 떨어져 전시실 구석에서 낡은 책을 발견했다. 표지에는 『시간의 기록』이라는 글자가 새겨져 있었다.'],
+ ['쿵!', '책을 펼치자 모든 조명이 꺼졌다. 전시실 문이 잠기고 유물들이 하나씩 사라지기 시작했다.'],
+ ['발신자 불명','40분 뒤, 우리가 알고 있던 역사는 모두 사라질 것이다. 정말 역사를 기억하고 있다면 증명해 봐.'],
+ ['✧ 기록이','나는 기록의 수호자, 기록이야. 일곱 시대에 흩어진 기록의 조각을 찾아야 해! 빛나는 표시를 눌러 단서를 조사해 줘.'],
+ ['탐험 안내','한 장면의 단서를 모두 해결하면 다음 시대로 이동해. 틀려도 다시 풀 수 있어. 역사 수첩에는 복원한 기록이 모여.']
+ ],()=>{active=true;clockBase=Date.now();enter(0)})
+}
+function enter(n){
+ chapter=n;found=new Set();current=-1;drawScene(n);startMusic();show('hud');updateHUD();renderSpots();
+ let c=chapters[n],lines=[['제'+(n+1)+'장 · '+c.name,c.story]];
+ if(n===2)lines.push(['검은 그림자','아직도 기억하고 있구나. 하지만 다음 시대는 쉽지 않을 거야.']);
+ if(n===4)lines.push(['✧ 기록이','시간의 틈에서 학생증이 떨어졌어. 이상해. 이 얼굴, 어디선가 본 것 같은데…']);
+ story(lines,()=>toast('빛나는 표시를 눌러 단서를 조사하세요.'))
+}
+function updateHUD(){
+ const c=chapters[chapter];
+ $('chapter').textContent='제'+(chapter+1)+'장 · '+c.name;
+ $('place').textContent=c.place;
+ $('mission').textContent='흩어진 기록 복원하기　'+found.size+' / '+c.q.length;
+ $('fill').style.width=notes.length/30*100+'%';
+ $('pieces').innerHTML=chapters.map((v,i)=>`<div class="piece ${i<earned?'on':''}" title="${v.piece}"><span>${i<earned?v.piece:i+1}</span></div>`).join('')
+}
+const positions=[
+ [[16,68],[31,78],[53,64],[84,58]],
+ [[18,54],[40,36],[66,58],[83,38]],
+ [[21,55],[53,75],[79,42],[47,36]],
+ [[17,43],[32,72],[78,44],[68,74]],
+ [[18,39],[42,31],[81,42],[49,72],[72,70]],
+ [[18,38],[29,72],[62,38],[72,72],[49,58]],
+ [[18,44],[31,73],[61,42],[72,73]]
+];
+function renderSpots(){
+ $('spots').innerHTML='';
+ chapters[chapter].q.forEach((q,i)=>{
+ let b=document.createElement('button'),p=positions[chapter][i];
+ b.className='spot'+(found.has(i)?' done':'');
+ b.style.left=p[0]+'%';b.style.top=p[1]+'%';
+ b.innerHTML=`<i>${found.has(i)?'✓':'✧'}</i><span>${q[0]}</span>`;
+ b.onclick=()=>openQuiz(i);$('spots').appendChild(b)
+ })
+}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function openQuiz(i){
+ if(!active||paused)return;
+ current=i;let q=chapters[chapter].q[i];valid=found.has(i);order=[];
+ $('qtag').textContent='단서 '+(i+1)+'　·　'+q[0];
+ $('question').textContent=q[1];$('context').textContent=q[2];
+ $('answers').innerHTML='';$('feedback').textContent='';
+ hide('confirm');show('qHint');
+ if(valid){$('feedback').textContent='✓ 이미 복원한 기록\n'+q[4];hide('qHint')}
+ else{
+ let a=q[3].split('|');
+ shuffle(a).forEach((v,index)=>{
+ let b=document.createElement('button');b.textContent=(index+1)+'.　'+v;
+ b.onclick=()=>{
+ if(valid)return;
+ if(q[6]){
+ if(v===a[order.length]){
+ order.push(v);b.className='good';b.disabled=true;b.textContent=order.length+'번째　'+v;
+ $('feedback').textContent=order.join(' → ');
+ if(order.length===a.length)success(q)
+ }else{wrong++;tone(130,.55,.18);$('feedback').textContent='순서를 다시 생각해 봐. 앞에서 고른 기록은 그대로 유지돼.'}
+ }else if(v===a[0]){b.className='good';success(q)}
+ else{wrong++;b.className='bad';b.disabled=true;$('feedback').textContent='아직 기록이 맞지 않아. 다른 단서를 생각해 봐.';tone(130,.5,.2)}
+ };
+ $('answers').appendChild(b)
+ })
+ }
+ show('quiz')
+}
+function success(q){
+ valid=true;chime();$('feedback').textContent='✓ 기록을 찾았어!\n'+q[4];
+ $('answers').querySelectorAll('button').forEach(b=>b.disabled=true);
+ show('confirm');hide('qHint')
+}
+function closeQuiz(){if(valid&&!found.has(current)){finishQuiz();return}hide('quiz');current=-1}
+function finishQuiz(){
+ if(!valid||current<0)return;
+ let c=chapters[chapter],q=c.q[current];
+ if(!found.has(current)){found.add(current);notes.push({chapter:chapter,title:q[0],text:q[4]})}
+ hide('quiz');current=-1;updateHUD();renderSpots();
+ if(found.size===c.q.length){
+ earned=chapter+1;updateHUD();$('spots').innerHTML='';chime();
+ let l=[['✧ 기록의 조각 획득','「'+c.piece+'」의 조각을 되찾았어!\n'+c.place+'의 기록이 다시 빛나기 시작한다.']];
+ if(chapter===5)l.push(['✧ 기록이','역사책에는 영웅들의 이름이 많이 남아 있어. 하지만 이름조차 남기지 못한 수많은 사람도 역사를 만들어 왔어.']);
+ if(chapter===6){active=false;story(l,finalStory)}
+ else story(l,()=>enter(chapter+1))
+ }else toast('역사 수첩에 새로운 기록이 추가되었습니다.')
+}
+function hint(){
+ if(current>=0){hints++;$('feedback').textContent='✧ 기록이의 힌트\n'+chapters[chapter].q[current][5]}
+ else{let i=chapters[chapter].q.findIndex((q,j)=>!found.has(j));if(i>=0)toast('✧ '+chapters[chapter].q[i][0]+'을 조사해 보자.')}
+}
+function showNote(){
+ $('noteContent').innerHTML='';
+ if(!notes.length)$('noteContent').textContent='아직 복원한 기록이 없습니다. 빛나는 단서를 찾아보세요.';
+ notes.forEach(n=>{
+ let div=document.createElement('div');div.className='entry';
+ let title=document.createElement('strong');title.className='gold';title.textContent='제'+(n.chapter+1)+'장 · '+n.title;
+ div.append(title,document.createElement('br'),document.createTextNode(n.text));$('noteContent').appendChild(div)
+ });
+ $('noteStats').textContent='복원한 기록 '+notes.length+' / 30';show('note')
+}
+function showFinalNotes(){showNote();$('note').style.zIndex=30}
+function formatTime(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+setInterval(()=>{
+ if(!active||paused)return;
+ let delta=Math.floor((Date.now()-clockBase)/1000);
+ if(delta<=0)return;
+ clockBase+=delta*1000;time=Math.max(0,time-delta);
+ $('timer').textContent=formatTime(time);
+ $('timer').classList.toggle('urgent',time<=300);
+ if(time===0)timeout()
+},250);
+function pauseGame(){if(!active)return;paused=true;clearInterval(musicTimer);if(ac)ac.suspend();show('pause')}
+function resumeGame(){paused=false;clockBase=Date.now();hide('pause');startMusic()}
+function timeout(){
+ active=false;['story','quiz','note','pause','hud','toast'].forEach(hide);$('spots').innerHTML='';
+ $('endLabel').textContent='TIME OVER';$('endTitle').textContent='멈춰 버린 시간';
+ $('endText').textContent=player+'이 복원한 기록은 '+notes.length+'개입니다.\n기록의 조각 '+earned+'개를 찾았습니다.\n수첩을 읽고 다시 도전해 보세요.';
+ hide('reflection');show('endActions');show('ending');clearInterval(musicTimer)
+}
+function finalStory(){
+ hide('hud');drawScene(-1);startMusic();
+ story([
+ ['검은 그림자','결국 일곱 개의 기록을 모두 찾아냈구나.'],
+ ['시간의 기록','검은 그림자가 천천히 모자를 벗었다. 그 얼굴은 놀랍게도 어른이 된 미래의 나였다.'],
+ ['미래의 나','우리는 시험을 보기 위해 역사를 외웠어. 시험이 끝나면 모두 잊어버렸지. 아무도 기억하지 않는 역사가 무슨 의미가 있을까?'],
+ ['✧ 기록이','우리가 만난 사람들을 떠올려 봐. 그 사람들이 남긴 것들이 정말 아무 의미가 없을까?'],
+ ['일곱 개의 기록','시작 · 성장 · 문화 · 의지 · 지혜 · 용기 · 기억\n일곱 조각이 하나의 책으로 합쳐지기 시작한다.']
+ ],()=>{
+ $('endLabel').textContent='THE LAST RECORD';$('endTitle').textContent='우리는 왜 역사를 배울까?';
+ $('endText').textContent='마지막 기록은 네가 직접 완성해야 해. 역사 속 사람들을 만나며 느낀 점을 적어 줘.';
+ show('reflection');hide('endActions');show('ending')
+ })
+}
+function complete(){
+ const txt=$('thought').value.trim();if(!txt){toast('마지막 기록을 한 문장 이상 적어 주세요.');return}
+ chime();hide('reflection');show('endActions');
+ $('endLabel').textContent='MISSION COMPLETE　·　30 / 30';
+ $('endTitle').textContent='시간의 기록을 지켜 냈습니다';
+ $('endText').textContent='박물관의 조명이 다시 켜졌다. 주머니 안에는 작은 기록의 조각 하나가 남아 있었다.\n\n“'+txt+'”\n― '+player+'\n\n탐험 시간　'+formatTime(2400-time)+'\n복원한 기록　30개\n기록의 조각　7개\n다시 생각한 횟수　'+wrong+'회\n힌트 사용　'+hints+'회\n\n역사를 기억하는 사람이 있는 한, 시간의 기록은 사라지지 않습니다.'
+}
+function restart(){
+ active=false;paused=false;chapter=0;found=new Set();notes=[];earned=0;time=2400;wrong=0;hints=0;current=-1;
+ clearInterval(musicTimer);if(ac){ac.resume();master.gain.setTargetAtTime(0,ac.currentTime,.1)}
+ ['hud','story','quiz','note','pause','ending','toast'].forEach(hide);
+ $('note').style.zIndex='';$('thought').value='';$('timer').textContent='40:00';$('timer').classList.remove('urgent');$('spots').innerHTML='';
+ drawScene(-1);show('intro')
+}
+function fullscreen(){
+ try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>toast('브라우저에서 F11을 눌러 주세요.'));else document.exitFullscreen()}catch(e){toast('브라우저에서 F11을 눌러 주세요.')}
+}
+drawScene(-1);requestAnimationFrame(animate);
+</script>
+</body>
+</html>
